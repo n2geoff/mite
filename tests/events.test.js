@@ -1,6 +1,6 @@
 import { expect,test,describe,beforeEach } from "bun:test";
 import { Window } from "happy-dom";
-import { patch, html} from "./.build/test.build.js";
+import { patch, h } from "./.build/test.build.js";
 
 const window = new Window();
 global.document = window.document;
@@ -15,7 +15,7 @@ describe("Mite - Events & Lifecycles",() => {
 
     test("should bind event listeners",() => {
         let clicked = false;
-        const vnode = html`<button onclick="${() => clicked = true}">Click</button>`;
+        const vnode = h('button', { onclick: () => clicked = true }, 'Click');
         patch(container,vnode);
 
         const btn = container.querySelector("button");
@@ -28,10 +28,10 @@ describe("Mite - Events & Lifecycles",() => {
         const handlerA = () => count += 1;
         const handlerB = () => count += 10;
 
-        const oldVnode = html`<button onclick="${handlerA}">Click</button>`;
+        const oldVnode = h('button', { onclick: handlerA }, 'Click');
         patch(container,oldVnode);
 
-        const newVnode = html`<button onclick="${handlerB}">Click</button>`;
+        const newVnode = h('button', { onclick: handlerB }, 'Click');
         patch(container,newVnode,oldVnode);
 
         const btn = container.querySelector("button");
@@ -45,10 +45,10 @@ describe("Mite - Events & Lifecycles",() => {
         let count = 0;
         const handler = () => count++;
 
-        const oldVnode = html`<button onclick="${handler}">Click</button>`;
+        const oldVnode = h('button', { onclick: handler }, 'Click');
         patch(container,oldVnode);
 
-        const newVnode = html`<button onclick="${null}">Click</button>`;
+        const newVnode = h('button', { onclick: null }, 'Click');
         patch(container,newVnode,oldVnode);
 
         const btn = container.querySelector("button");
@@ -59,7 +59,7 @@ describe("Mite - Events & Lifecycles",() => {
 
     test("should trigger oncreate lifecycle hook",async () => {
         let capturedEl = null;
-        const vnode = html`<div oncreate="${(el) => capturedEl = el}">Hook</div>`;
+        const vnode = h('div', { oncreate: (el) => capturedEl = el }, 'Hook');
 
         patch(container,vnode);
 

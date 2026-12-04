@@ -12,7 +12,6 @@ Each build is a standalone file with a different set of exports — import only 
 | `mite.min.js` | `h`, `mount`, `signal` — the core framework only |
 | `mite.core.min.js` | min + `route` (SPA router) |
 | `mite.full.min.js` | core + `http`, `$` (DOM helper), `local`, `session`, `cookie` |
-| `mite.html.min.js` | `mount`, `signal` + an `` html `` tagged template that replaces `h` (note: raw `h` is **not** exported) |
 
 ## API Reference
 

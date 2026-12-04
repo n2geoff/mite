@@ -75,8 +75,7 @@ Depending on your needs, there are a few variations, see below
 | Build                          | Size*   | Features                                                                    |
 | ------------------------------ | ------- | --------------------------------------------------------------------------- |
 | [Minimal](dist/mite.min.js)    | ~2.2KB  | minimal `h`, `mount`, `signal`                                              |
-| [HTML](dist/mite.html.min.js)  | ~3.6KB | tagged template `html` (no raw `h`), `mount`, `signal`                       |
-| [Core](/dist/mite.core.min.js)      | ~3KB    | for SPA `h`, `route`, `signal`                                              |
+| [Core](/dist/mite.core.min.js)      | ~3KB    | for SPA `h`, `route`, `signal`                                              |
 | [Full](/dist/mite.full.min.js) | ~4KB    | adds [http](), [dom($)](), [local](), [session](), and [cookie]() utilities |
 
 > \* Minified Size, `gzip` is even SMALLER!
@@ -151,6 +150,22 @@ Rendering raw `html` can be achieved with the property key of `html`, and the va
 h("p", {html: "I'm your <strong>Huckleberry</strong>"})
 ```
 
+### XHTM Tagged Templates
+
+Prefer template-literal syntax over nested `h()` calls? You can use [xhtm](https://github.com/dy/xhtm) (`src/xhtm.js`) with Mite. Bind it to `h` and use it as a tagged template:
+
+```js
+import { h, mount } from './mite.min.js';
+import htm from "https://cdn.jsdelivr.net/npm/xhtm@1.8.0/index.min.js";
+
+const html = htm.bind(h);
+
+const App = ({state}) => html`
+    <h1>Hello ${state.name}</h1>
+`;
+mount('#app', App, { name: 'Mite' });
+```
+
 ### 3. SPA Router (Master/Detail)
 
 Mite shines when building multi-page interfaces. The `route` passes `params` (like `:id`) directly to your views
@@ -208,8 +223,6 @@ It provides the smallest foot-print, requires no build step, still quite readabl
 | `h(tag, props, ...children)`                   | Hyperscript style UI component. Returns DOM. |
 | `mount(selector, view, state = {}, opts = {})` | Mounts component to DOM. Returns a signal.   |
 | `signal(initial, log = false)`                 | Creates reactive signal store                |
-
-> [or XHTM Alternative](dist/mite.html.min.js) via Template Literal syntax.
 
 
 ## Test

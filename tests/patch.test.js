@@ -1,6 +1,6 @@
 import { expect,test,describe,beforeEach } from "bun:test";
 import { Window } from "happy-dom";
-import { patch, signal, h, mount, html } from "./.build/test.build.js";
+import { patch, signal, h, mount } from "./.build/test.build.js";
 
 // Setup the DOM environment
 const window = new Window();
@@ -46,7 +46,7 @@ describe("Mite - Patching",() => {
     });
 
     test("should apply style as a string",() => {
-        const vnode = html`<div style="color: red; display: block;"></div>`;
+        const vnode = h('div', { style: "color: red; display: block;" });
         patch(container,vnode);
 
         const el = container.firstChild;
@@ -56,7 +56,7 @@ describe("Mite - Patching",() => {
 
     test("should apply style as an object",() => {
         const styles = { color: "blue",marginTop: "10px" };
-        const vnode = html`<div style="${styles}"></div>`;
+        const vnode = h('div', { style: styles });
         patch(container,vnode);
 
         const el = container.firstChild;
@@ -65,10 +65,10 @@ describe("Mite - Patching",() => {
     });
 
     test("should update style object and remove old properties (Bleed Test)",() => {
-        const oldVnode = html`<div style="${{ color: "red",fontSize: "20px" }}"></div>`;
+        const oldVnode = h('div', { style: { color: "red", fontSize: "20px" } });
         patch(container,oldVnode);
 
-        const newVnode = html`<div style="${{ color: "blue" }}"></div>`;
+        const newVnode = h('div', { style: { color: "blue" } });
         // Pass oldVnode so patch() can diff them
         patch(container,newVnode,oldVnode);
 
@@ -79,10 +79,10 @@ describe("Mite - Patching",() => {
     });
 
     test("should transition from string to object",() => {
-        const oldVnode = html`<div style="color: red;"></div>`;
+        const oldVnode = h('div', { style: "color: red;" });
         patch(container,oldVnode);
 
-        const newVnode = html`<div style="${{ display: "flex" }}"></div>`;
+        const newVnode = h('div', { style: { display: "flex" } });
         patch(container,newVnode,oldVnode);
 
         const el = container.firstChild;
@@ -91,10 +91,10 @@ describe("Mite - Patching",() => {
     });
 
     test("should handle null/undefined styles by clearing",() => {
-        const oldVnode = html`<div style="color: red;"></div>`;
+        const oldVnode = h('div', { style: "color: red;" });
         patch(container,oldVnode);
 
-        const newVnode = html`<div style="${null}"></div>`;
+        const newVnode = h('div', { style: null });
         patch(container,newVnode,oldVnode);
 
         const el = container.firstChild;
@@ -102,11 +102,11 @@ describe("Mite - Patching",() => {
     });
 
     test("keyed reconciliation: should replace element if key changes",() => {
-        const oldVnode = html`<div key="a"></div>`;
+        const oldVnode = h('div', { key: "a" });
         patch(container,oldVnode);
         const originalEl = container.firstChild;
 
-        const newVnode = html`<div key="b"></div>`;
+        const newVnode = h('div', { key: "b" });
         patch(container,newVnode,oldVnode);
         const newEl = container.firstChild;
 
@@ -118,11 +118,9 @@ describe("Mite - Patching",() => {
         const container = document.createElement("div");
         const myStore = signal({ items: [{ id: 1,text: "A" },{ id: 2,text: "B" }] });
 
-        const View = (state) => html`
-        <ul>
-            ${state.items.map(item => html`<li key="${item.id}">${item.text}</li>`)}
-        </ul>
-    `;
+        const View = (state) => h('ul', {},
+            state.items.map(item => h('li', { key: item.id }, item.text))
+        );
 
         // Render 1
         let oldV = View(myStore.val());

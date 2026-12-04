@@ -5,7 +5,6 @@ const flavors = [
     { name: "", entry: "./src/builds/min.js" },
     { name: "core", entry: "./src/builds/core.js" },
     { name: "full", entry: "./src/builds/full.js"},
-    { name: "html", entry: "./src/builds/html.js"},
 ];
 
 async function build() {
